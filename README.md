@@ -4,6 +4,8 @@
 
 ### 安装
 
+#### 从 npm 安装
+
 ```bash
 # 全局安装
 npm install -g baidupan-cli
@@ -11,6 +13,23 @@ npm install -g baidupan-cli
 # 或使用 pnpm
 pnpm add -g baidupan-cli
 ```
+
+#### 从源码安装
+
+请先安装 Git 和 Node.js（推荐使用 LTS 版本）。如果尚未安装 pnpm，可运行 `npm install -g pnpm@10.25.0`。
+
+```bash
+git clone https://github.com/ZaiqiangWu/baidupan-cli.git
+cd baidupan-cli
+pnpm install --frozen-lockfile
+pnpm build
+npm link
+
+# 验证安装
+baidupan-cli --help
+```
+
+`npm link` 会将全局命令链接到本地构建产物。请保留源码目录，更新源码后在该目录中重新运行 `pnpm build`。
 
 ### 首次配置
 
