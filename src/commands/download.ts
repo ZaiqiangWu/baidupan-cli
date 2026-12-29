@@ -8,6 +8,7 @@ import { BaiduPanApi } from '../api/file'
 import { FileError } from '../errors'
 import { logger } from '../logger'
 import { formatSize, normalizePath } from '../utils'
+import { createDownloadProgress } from '../utils/download-progress'
 
 export default defineCommand({
   meta: {
@@ -170,22 +171,21 @@ async function downloadFile(
   // Create write stream
   const writer = fs.createWriteStream(finalLocalPath)
 
-  // Track progress
-  let downloaded = 0
-  const total = file.size
+  const progress = createDownloadProgress(file.size, performance.now())
+  function renderProgress(): void {
+    const line = progress(writer.bytesWritten, performance.now())
+    process.stderr.write(`\r${line}${process.stderr.isTTY ? '\x1B[K' : ''}`)
+  }
 
-  response.data.on('data', (chunk: Buffer) => {
-    downloaded += chunk.length
-    const percent = Math.round((downloaded / total) * 100)
-    const downloadedStr = formatSize(downloaded)
-    const totalStr = formatSize(total)
-    process.stderr.write(`\r下载中: ${percent}% (${downloadedStr}/${totalStr})`)
-  })
-
-  // Use pipeline for proper stream handling
-  await pipeline(response.data, writer)
-
-  process.stderr.write('\n')
+  const timer = setInterval(renderProgress, 1000)
+  try {
+    await pipeline(response.data, writer)
+    renderProgress()
+  }
+  finally {
+    clearInterval(timer)
+    process.stderr.write('\n')
+  }
   logger.success('下载完成！')
   logger.info(`保存到: ${path.resolve(finalLocalPath)}`)
 }
