@@ -15,3 +15,8 @@ it('reports completion even for an empty file', () => {
   expect(createDownloadProgress(0, 0)(0, 0)).toContain('100% (0 B/0 B) | 0 B/s | 剩余 00:00:00')
   expect(createDownloadProgress(1024, 0)(1024, 500)).toContain('2.0 KB/s | 剩余 00:00:00')
 })
+
+it('excludes previously downloaded bytes from the current speed', () => {
+  const progress = createDownloadProgress(4096, 0, 2048)
+  expect(progress(3072, 1000)).toContain('75% (3.0 KB/4.0 KB) | 1.0 KB/s | 剩余 00:00:01')
+})

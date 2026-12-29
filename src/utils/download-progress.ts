@@ -6,8 +6,8 @@ function formatDuration(seconds: number): string {
   return [hours, minutes, seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
 }
 
-export function createDownloadProgress(total: number, startedAt: number) {
-  const samples = [{ bytes: 0, time: startedAt }]
+export function createDownloadProgress(total: number, startedAt: number, offset = 0) {
+  const samples = [{ bytes: offset, time: startedAt }]
 
   return (bytes: number, now: number) => {
     // Average the last five one-second intervals to smooth bursty transfers.
