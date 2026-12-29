@@ -23,6 +23,7 @@ export default defineCommand({
     local: {
       type: 'positional',
       description: 'Local save path (optional, defaults to current directory)',
+      default: '.',
     },
     recursive: {
       type: 'boolean',
